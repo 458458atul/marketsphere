@@ -92,3 +92,71 @@ export const login = async (req: Request, res: Response) => {
     res.status(500).json({ error: 'Internal server error' });
   }
 };
+
+// FORGOT PASSWORD
+export const forgotPassword = async (req: Request, res: Response) => {
+  try {
+    const { email } = req.body;
+    const user = await prisma.user.findUnique({ where: { email } });
+
+    if (!user) {
+      // For security, don't reveal if user exists or not
+      return res.status(200).json({ message: 'If an account exists, a reset link has been sent.' });
+    }
+
+    // Generate random token
+    const resetToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+    const resetTokenExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+    await prisma.user.update({
+      where: { email },
+      data: { resetToken, resetTokenExpiry }
+    });
+
+    // IN REAL APP: Send email using SendGrid/Nodemailer
+    console.log(`\n--- 🔐 PASSWORD RESET LINK FOR ${email} ---`);
+    console.log(`http://localhost:3003/reset-password?token=${resetToken}`);
+    console.log(`-------------------------------------------\n`);
+
+    res.status(200).json({ 
+      message: 'Reset link generated. Please check terminal logs for the link (Sandbox mode).',
+      // Sending token in response only for testing purposes
+      test_token: resetToken 
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to process request' });
+  }
+};
+
+// RESET PASSWORD
+export const resetPassword = async (req: Request, res: Response) => {
+  try {
+    const { token, newPassword } = req.body;
+
+    const user = await prisma.user.findFirst({
+      where: {
+        resetToken: token,
+        resetTokenExpiry: { gte: new Date() } // Check if token is not expired
+      }
+    });
+
+    if (!user) {
+      return res.status(400).json({ error: 'Invalid or expired reset token' });
+    }
+
+    const passwordHash = await hashPassword(newPassword);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        passwordHash,
+        resetToken: null,
+        resetTokenExpiry: null
+      }
+    });
+
+    res.status(200).json({ message: 'Password reset successful. You can now login.' });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to reset password' });
+  }
+};
