@@ -8,6 +8,11 @@ export default function Home() {
   const [products, setProducts] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
   const router = useRouter();
+  
+  // Review form state
+  const [reviewText, setReviewText] = useState("");
+  const [rating, setRating] = useState(5);
+  const [activeProductForReview, setActiveProductForReview] = useState<string | null>(null);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -51,8 +56,29 @@ export default function Home() {
     }
   };
 
+  const handleAddReview = async (productId: string) => {
+    if (!user) {
+      alert("Please login to add a review");
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("token");
+      await axios.post(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/reviews`,
+        { productId, rating: Number(rating), comment: reviewText },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      alert("Review added successfully!");
+      setReviewText("");
+      setActiveProductForReview(null);
+    } catch (error) {
+      alert("Failed to add review");
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 pb-20">
       <nav className="bg-white shadow-sm p-4 flex justify-between items-center">
         <h1 className="text-2xl font-bold text-blue-600">MarketSphere</h1>
         <div>
@@ -88,19 +114,62 @@ export default function Home() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {products.map((product) => (
-              <div key={product.id} className="bg-white p-4 rounded-lg shadow-md border border-gray-100">
-                <h3 className="text-lg font-bold text-gray-800">{product.title}</h3>
-                <p className="text-gray-500 text-sm mb-4">{product.description}</p>
-                <div className="flex justify-between items-center mt-4">
-                  <span className="text-xl font-bold text-green-600">
-                    ${product.variants[0]?.price || "N/A"}
-                  </span>
-                  {/* Add to cart button calls the function with Variant ID */}
-                  <button 
-                    onClick={() => handleAddToCart(product.variants[0]?.id)}
-                    className="bg-gray-800 text-white px-4 py-2 rounded hover:bg-gray-900 text-sm">
-                    Add to Cart
-                  </button>
+              <div key={product.id} className="bg-white p-4 rounded-lg shadow-md border border-gray-100 flex flex-col justify-between">
+                <div>
+                  <h3 className="text-lg font-bold text-gray-800">{product.title}</h3>
+                  <p className="text-gray-500 text-sm mb-4">{product.description}</p>
+                </div>
+                
+                <div>
+                  <div className="flex justify-between items-center mt-4 mb-4">
+                    <span className="text-xl font-bold text-green-600">
+                      ${product.variants[0]?.price || "N/A"}
+                    </span>
+                    <button 
+                      onClick={() => handleAddToCart(product.variants[0]?.id)}
+                      className="bg-gray-800 text-white px-4 py-2 rounded hover:bg-gray-900 text-sm">
+                      Add to Cart
+                    </button>
+                  </div>
+
+                  {/* Review Section */}
+                  <div className="border-t pt-4">
+                    <button 
+                      onClick={() => setActiveProductForReview(product.id)}
+                      className="text-blue-600 text-sm hover:underline font-medium"
+                    >
+                      + Add a Review
+                    </button>
+
+                    {activeProductForReview === product.id && (
+                      <div className="mt-3 bg-gray-50 p-3 rounded">
+                        <select 
+                          value={rating} 
+                          onChange={(e) => setRating(Number(e.target.value))}
+                          className="w-full mb-2 p-2 border rounded"
+                        >
+                          <option value={5}>5 Stars</option>
+                          <option value={4}>4 Stars</option>
+                          <option value={3}>3 Stars</option>
+                          <option value={2}>2 Stars</option>
+                          <option value={1}>1 Star</option>
+                        </select>
+                        <textarea 
+                          placeholder="Write your review..."
+                          value={reviewText}
+                          onChange={(e) => setReviewText(e.target.value)}
+                          className="w-full p-2 border rounded mb-2 text-sm"
+                          rows={2}
+                        />
+                        <button 
+                          onClick={() => handleAddReview(product.id)}
+                          className="w-full bg-blue-600 text-white py-1 rounded text-sm hover:bg-blue-700"
+                        >
+                          Submit Review
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}

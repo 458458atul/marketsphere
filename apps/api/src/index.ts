@@ -4,6 +4,8 @@ import orderRoutes from './routes/orderRoutes';
 
 import paymentRoutes from './routes/paymentRoutes';
 
+import reviewRoutes from './routes/reviewRoutes';
+
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './swagger';
 
@@ -30,6 +32,8 @@ app.use('/api/products', sellerRoutes);
 app.use('/api/cart', cartRoutes);
 
 app.use('/api/orders', orderRoutes);
+
+app.use('/api/reviews', reviewRoutes);
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use('/api/payments', paymentRoutes);
