@@ -42,6 +42,14 @@ export default function Home() {
           {user ? (
             <div className="flex items-center gap-4">
               <span className="text-gray-700 font-medium">Hi, {user.email} ({user.role})</span>
+              
+              {/* Seller ke liye Dashboard ka button */}
+              {(user.role === "SELLER" || user.role === "ADMIN") && (
+                <Link href="/seller" className="bg-green-600 text-white px-4 py-1 rounded hover:bg-green-700">
+                  Seller Dashboard
+                </Link>
+              )}
+
               <button onClick={handleLogout} className="bg-red-500 text-white px-4 py-1 rounded hover:bg-red-600">
                 Logout
               </button>
