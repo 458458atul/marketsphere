@@ -1,0 +1,55 @@
+name: MarketSphere CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test-api:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: marketsphere
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: marketsphere
+        ports:
+          - 5435:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Use Node.js 20
+      uses: actions/setup-node@v3
+      with:
+        node-version: '20'
+        
+    - name: Install dependencies
+      working-directory: ./apps/api
+      run: npm install
+      
+    - name: Generate Prisma Client
+      working-directory: ./apps/api
+      run: npx prisma generate
+      
+    - name: Push Prisma Schema to DB
+      working-directory: ./apps/api
+      env:
+        DATABASE_URL: postgresql://marketsphere:password@localhost:5435/marketsphere
+      run: npx prisma db push
+      
+    - name: Run Tests
+      working-directory: ./apps/api
+      env:
+        DATABASE_URL: postgresql://marketsphere:password@localhost:5435/marketsphere
+        JWT_SECRET: super_secret_marketsphere_key_123
+      run: npm test
