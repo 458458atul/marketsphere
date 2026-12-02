@@ -1,46 +1,82 @@
-\# MarketSphere
+\# MarketSphere 🛒
 
 
 
-Multi-Vendor Commerce, Inventory \& Order Platform
+\*\*Multi-Vendor Commerce, Inventory \& Order Platform\*\*
 
 
 
-An advanced marketplace where sellers manage catalogs and stock, customers discover products and place orders, and platform operators manage sellers, commissions, disputes, and reporting.
+MarketSphere is an advanced, full-stack e-commerce marketplace where multiple sellers can manage their catalogs and stock, while customers can browse products, place orders, and manage their carts. Platform operators manage sellers, commissions, and overall marketplace reporting.
 
 
 
-\## Tech Stack
+\## 🚀 Tech Stack
 
 
 
-| Layer | Technology |
+\* \*\*Frontend:\*\* Next.js (App Router), TypeScript, Tailwind CSS
 
-|-------|-----------|
+\* \*\*Backend:\*\* Node.js, Express.js, REST APIs
 
-| Frontend | Next.js (App Router), TypeScript, Tailwind CSS |
+\* \*\*Database:\*\* PostgreSQL (using Prisma ORM)
 
-| State/Data | TanStack Query, Zod |
+\* \*\*Cache/Jobs:\*\* Redis (Ready for future async tasks)
 
-| Core Backend | Node.js, Express.js, REST APIs |
+\* \*\*Authentication:\*\* JWT (JSON Web Tokens) + Role-Based Access Control (RBAC)
 
-| Python Service | FastAPI, Pydantic, pytest |
+\* \*\*Testing:\*\* Jest, Supertest
 
-| Database | PostgreSQL |
+\* \*\*DevOps:\*\* Docker, Docker Compose, GitHub Actions (CI/CD)
 
-| Cache/Jobs | Redis, BullMQ |
-
-| Auth | JWT + RBAC |
-
-| Testing | Jest/Vitest, RTL, Supertest, pytest, Playwright |
-
-| DevOps | Git, GitHub, Docker, GitHub Actions |
-
-| Docs | OpenAPI/Swagger, Postman |
+\* \*\*Documentation:\*\* Swagger / OpenAPI
 
 
 
-\## Project Structure
+\## 🏗️ Architecture \& Features
 
 
+
+\* \*\*Authentication \& Security:\*\* Secure signup/login with JWT. Role-based access (Customer, Seller, Admin). Passwords are hashed using bcrypt.
+
+\* \*\*Seller Dashboard:\*\* Sellers can create new products via the UI. Products are linked to specific sellers.
+
+\* \*\*Catalog \& Storefront:\*\* Customers can view all available products.
+
+\* \*\*Cart \& Checkout:\*\* Customers can add items to the cart and place orders.
+
+\* \*\*Inventory Management:\*\* Implemented with Concurrency Control (Database Transactions \& Row Locking) to prevent \*\*Overselling\*\* (Two customers buying the last item at the same time).
+
+\* \*\*API Documentation:\*\* Interactive Swagger UI available at `/api-docs`.
+
+
+
+\## 📁 Project Structure
+
+
+
+```text
+
+marketsphere/
+
+├── apps/
+
+│   ├── web/       # Next.js Frontend UI
+
+│   ├── api/       # Express Backend API
+
+│   ├── reco/      # FastAPI Recommendation Service (Placeholder)
+
+│   └── worker/    # Background Jobs (Placeholder)
+
+├── packages/
+
+│   ├── db/        # Prisma Schema \& Migrations
+
+│   └── shared/    # Shared types/validation
+
+├── .github/       # GitHub Actions (CI/CD)
+
+├── docker-compose.yml
+
+└── README.md
 
