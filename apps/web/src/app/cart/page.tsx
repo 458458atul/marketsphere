@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 export default function CartPage() {
   const [cart, setCart] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [processing, setProcessing] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -32,15 +33,34 @@ export default function CartPage() {
   }, [router]);
 
   const handleCheckout = async () => {
+    setProcessing(true);
     try {
       const token = localStorage.getItem("token");
+      const total = items.reduce((acc: number, item: any) => acc + (item.variant.price * item.quantity), 0);
+
+      // 1. Create Payment Intent (Sandbox)
+      const paymentRes = await axios.post(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/payments/create-intent`,
+        { amount: total },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      console.log("Payment Intent:", paymentRes.data);
+
+      // Simulate Payment Success (In real app, Stripe popup opens here)
+      // After payment success, we place the order
+      
+      // 2. Place Order
       await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/orders`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      alert("Order placed successfully!");
+      
+      alert("Payment Successful & Order Placed!");
       router.push("/");
-    } catch (error) {
-      alert("Failed to place order");
+    } catch (error: any) {
+      alert(error.response?.data?.error || "Checkout failed");
+    } finally {
+      setProcessing(false);
     }
   };
 
@@ -82,8 +102,12 @@ export default function CartPage() {
               <span className="text-2xl font-bold text-green-600">${total.toFixed(2)}</span>
             </div>
 
-            <button onClick={handleCheckout} className="mt-6 w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 font-bold text-lg">
-              Proceed to Checkout
+            <button 
+              onClick={handleCheckout} 
+              disabled={processing}
+              className="mt-6 w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 font-bold text-lg disabled:bg-gray-400"
+            >
+              {processing ? "Processing Payment..." : "Proceed to Checkout"}
             </button>
           </div>
         )}

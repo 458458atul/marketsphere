@@ -2,6 +2,8 @@ import sellerRoutes from './routes/sellerRoutes';
 import cartRoutes from './routes/cartRoutes';
 import orderRoutes from './routes/orderRoutes';
 
+import paymentRoutes from './routes/paymentRoutes';
+
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './swagger';
 
@@ -30,6 +32,7 @@ app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use('/api/payments', paymentRoutes);
 
 app.get('/health', async (req, res) => {
   try {
