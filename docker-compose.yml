@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:15
+    container_name: marketsphere-db
+    environment:
+      POSTGRES_USER: marketsphere
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: marketsphere
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marketsphere"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    container_name: marketsphere-redis
+    ports:
+      - "6381:6379"
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: marketsphere-api
+    environment:
+      - DATABASE_URL=postgresql://marketsphere:password@db:5432/marketsphere?schema=public
+      - PORT=4001
+    ports:
+      - "4001:4001"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: marketsphere-web
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:4001
+    ports:
+      - "3003:3000"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
