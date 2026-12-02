@@ -9,29 +9,30 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  useEffect(() => {
-    const fetchReturns = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const user = JSON.parse(localStorage.getItem("user") || "{}");
-        
-        if (!token || user.role !== "ADMIN") {
-          router.push("/login");
-          return;
-        }
-
-        // Note: We need a GET /api/returns route for Admin. 
-        // For now, we will just mock the fetch if backend route is not ready.
-        // In a real scenario, this would fetch from backend.
-        setReturns([
-          { id: "RET-001", orderId: "ORD-123", reason: "Defective product", status: "REQUESTED", customer: "abc@gmail.com" }
-        ]);
-      } catch (error) {
-        console.error("Error fetching returns");
-      } finally {
-        setLoading(false);
+  const fetchReturns = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const userStr = localStorage.getItem("user");
+      const user = userStr ? JSON.parse(userStr) : null;
+      
+      if (!token || user?.role !== "ADMIN") {
+        router.push("/login");
+        return;
       }
-    };
+
+      // Real API call to get returns from Database
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/returns`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setReturns(res.data.returns || []);
+    } catch (error) {
+      console.error("Error fetching returns", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchReturns();
   }, [router]);
 
@@ -44,8 +45,7 @@ export default function AdminDashboard() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       alert("Return Approved & Refund Initiated!");
-      // UI update
-      setReturns(returns.map(r => r.id === returnId ? { ...r, status: "APPROVED" } : r));
+      fetchReturns(); // Refresh list after approval
     } catch (error) {
       alert("Failed to approve return");
     }
@@ -99,7 +99,7 @@ export default function AdminDashboard() {
               ))}
               {returns.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="p-6 text-center text-gray-500">No return requests pending.</td>
+                  <td colSpan={5} className="p-6 text-center text-gray-500">No return requests pending in database.</td>
                 </tr>
               )}
             </tbody>

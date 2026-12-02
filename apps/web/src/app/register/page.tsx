@@ -2,6 +2,7 @@
 import { useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -44,7 +45,7 @@ export default function RegisterPage() {
           <div>
             <label className="block text-sm font-medium text-gray-700">Password</label>
             <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" />
+              className="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" minLength={6} />
           </div>
 
           <div>
@@ -53,6 +54,7 @@ export default function RegisterPage() {
               className="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 bg-white">
               <option value="CUSTOMER">Customer</option>
               <option value="SELLER">Seller</option>
+              <option value="ADMIN">Admin (For Testing)</option>
             </select>
           </div>
 
@@ -62,7 +64,7 @@ export default function RegisterPage() {
         </form>
 
         <p className="mt-4 text-center text-sm text-gray-600">
-          Already have an account? <a href="/login" className="text-blue-600 hover:underline">Login</a>
+          Already have an account? <Link href="/login" className="text-blue-600 hover:underline">Login</Link>
         </p>
       </div>
     </div>
