@@ -1,3 +1,4 @@
+import sellerRoutes from './routes/sellerRoutes';
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -15,6 +16,8 @@ app.use(express.json());
 
 // Routes
 app.use('/api/auth', authRoutes);
+
+app.use('/api/products', sellerRoutes);
 
 app.get('/health', async (req, res) => {
   try {
