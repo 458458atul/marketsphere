@@ -1,6 +1,10 @@
 import sellerRoutes from './routes/sellerRoutes';
 import cartRoutes from './routes/cartRoutes';
 import orderRoutes from './routes/orderRoutes';
+
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './swagger';
+
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -24,6 +28,8 @@ app.use('/api/products', sellerRoutes);
 app.use('/api/cart', cartRoutes);
 
 app.use('/api/orders', orderRoutes);
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.get('/health', async (req, res) => {
   try {
