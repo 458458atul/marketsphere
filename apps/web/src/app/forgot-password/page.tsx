@@ -8,16 +8,21 @@ export default function ForgotPasswordPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resetToken, setResetToken] = useState(""); // Token save karne ke liye
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setMessage("");
     setError("");
+    setResetToken(""); // Purana token clear karo
     
     try {
       const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/forgot-password`, { email });
-      setMessage(res.data.message + " Token: " + res.data.test_token);
+      setMessage(res.data.message);
+      if (res.data.test_token) {
+        setResetToken(res.data.test_token); // Token ko state me save karo
+      }
     } catch (err: any) {
       setError(err.response?.data?.error || "Something went wrong");
     } finally {
@@ -44,6 +49,19 @@ export default function ForgotPasswordPage() {
             {loading ? "Sending..." : "Send Reset Link"}
           </button>
         </form>
+
+        {/* Token aane ke baad ye button dikhega */}
+        {resetToken && (
+          <div className="mt-6 border-t pt-4">
+            <p className="text-sm text-gray-600 mb-2 text-center">Sandbox Mode: Click below to reset password</p>
+            <Link 
+              href={`/reset-password?token=${resetToken}`}
+              className="block w-full text-center bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition"
+            >
+              Proceed to Reset Password
+            </Link>
+          </div>
+        )}
 
         <p className="mt-4 text-center text-sm text-gray-600">
           Remember your password? <Link href="/login" className="text-blue-600 hover:underline">Login</Link>
