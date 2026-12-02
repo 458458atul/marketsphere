@@ -9,7 +9,6 @@ export default function Home() {
   const [user, setUser] = useState<any>(null);
   const router = useRouter();
   
-  // Review form state
   const [reviewText, setReviewText] = useState("");
   const [rating, setRating] = useState(5);
   const [activeProductForReview, setActiveProductForReview] = useState<string | null>(null);
@@ -85,6 +84,9 @@ export default function Home() {
           {user ? (
             <div className="flex items-center gap-4">
               <span className="text-gray-700 font-medium">Hi, {user.email}</span>
+              <Link href="/orders" className="bg-purple-600 text-white px-4 py-1 rounded hover:bg-purple-700">
+                My Orders
+              </Link>
               <Link href="/cart" className="bg-blue-600 text-white px-4 py-1 rounded hover:bg-blue-700">
                 My Cart
               </Link>
@@ -132,7 +134,6 @@ export default function Home() {
                     </button>
                   </div>
 
-                  {/* Review Section */}
                   <div className="border-t pt-4">
                     <button 
                       onClick={() => setActiveProductForReview(product.id)}
