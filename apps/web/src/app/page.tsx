@@ -82,7 +82,7 @@ export default function Home() {
         <h1 className="text-2xl font-bold text-blue-600">MarketSphere</h1>
         <div>
           {user ? (
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               <span className="text-gray-700 font-medium">Hi, {user.email}</span>
               <Link href="/orders" className="bg-purple-600 text-white px-4 py-1 rounded hover:bg-purple-700">
                 My Orders
@@ -93,6 +93,11 @@ export default function Home() {
               {(user.role === "SELLER" || user.role === "ADMIN") && (
                 <Link href="/seller" className="bg-green-600 text-white px-4 py-1 rounded hover:bg-green-700">
                   Seller Dashboard
+                </Link>
+              )}
+              {user.role === "ADMIN" && (
+                <Link href="/admin" className="bg-yellow-500 text-white px-4 py-1 rounded hover:bg-yellow-600">
+                  Admin Panel
                 </Link>
               )}
               <button onClick={handleLogout} className="bg-red-500 text-white px-4 py-1 rounded hover:bg-red-600">
