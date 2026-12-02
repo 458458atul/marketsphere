@@ -30,8 +30,7 @@ export const addReview = async (req: AuthRequest, res: Response) => {
 
 export const getProductReviews = async (req: AuthRequest, res: Response) => {
   try {
-    const { productId } = req.params;
-
+    const productId = req.params.productId as string;
     const reviews = await prisma.review.findMany({
       where: { productId },
       include: { user: { select: { email: true } } }

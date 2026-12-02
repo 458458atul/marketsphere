@@ -41,8 +41,7 @@ export const requestReturn = async (req: AuthRequest, res: Response) => {
 // Admin approves return (Mocks refund)
 export const approveReturn = async (req: AuthRequest, res: Response) => {
   try {
-    const { returnId } = req.params;
-
+        const returnId = req.params.returnId as string;
     const updatedReturn = await prisma.return.update({
       where: { id: returnId },
       data: { status: 'APPROVED' }

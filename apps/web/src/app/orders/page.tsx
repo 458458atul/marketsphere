@@ -18,18 +18,13 @@ export default function OrdersPage() {
           return;
         }
 
-        // Note: We need a GET /api/orders route in backend. 
-        // If it's not there, we will mock the display for now based on the assessment requirement.
         const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/orders`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setOrders(res.data.orders || []);
       } catch (error) {
-        console.error("Error fetching orders (Backend route might be missing)");
-        // Fallback for demo if backend GET route isn't built yet
-        setOrders([
-            { id: "ORD-123", totalAmount: 999.99, status: "DELIVERED", items: [{ product: { title: "iPhone 15 Pro" } }] }
-        ]);
+        console.error("Error fetching orders", error);
+        setOrders([]); // Agar API fail ho jaye toh khali array dikhao
       } finally {
         setLoading(false);
       }
@@ -50,7 +45,7 @@ export default function OrdersPage() {
       );
       alert("Return requested successfully! Admin will review it.");
     } catch (error) {
-      alert("Failed to request return.");
+      alert("Failed to request return. Order might not exist in database.");
     }
   };
 
@@ -66,7 +61,8 @@ export default function OrdersPage() {
       <main className="max-w-4xl mx-auto p-6 mt-6">
         {orders.length === 0 ? (
           <div className="text-center bg-white p-10 rounded-lg shadow">
-            <p className="text-gray-500 mb-4 text-lg">You have no orders yet.</p>
+            <p className="text-gray-500 mb-4 text-lg">You have no real orders in the database yet.</p>
+            <p className="text-sm text-gray-400 mb-6">Place a new order from the store to see it here.</p>
             <Link href="/" className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">Go Shopping</Link>
           </div>
         ) : (

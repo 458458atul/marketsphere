@@ -38,7 +38,7 @@ export const createOrder = async (req: AuthRequest, res: Response) => {
         data: {
           customerId: userId,
           totalAmount: totalAmount,
-          status: 'PENDING', // Initially pending
+          status: 'PENDING', 
           items: {
             create: cart.items.map(item => ({
               variantId: item.variantId,
@@ -50,7 +50,7 @@ export const createOrder = async (req: AuthRequest, res: Response) => {
         include: { items: true }
       });
 
-      // Clear the cart items (Optional: You can either clear them or delete the cart)
+      // Clear the cart items
       await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
 
       return newOrder;
@@ -58,7 +58,33 @@ export const createOrder = async (req: AuthRequest, res: Response) => {
 
     res.status(201).json({ message: 'Order placed successfully', order });
   } catch (error) {
-    console.error(error);
+    console.error("ORDER ERROR:", error); // Ye line error pakadne ke liye hai
     res.status(500).json({ error: 'Failed to place order' });
+  }
+};
+
+// Get user orders
+export const getMyOrders = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+
+    const orders = await prisma.order.findMany({
+      where: { customerId: userId },
+      include: {
+        items: {
+          include: {
+            variant: {
+              include: { product: true }
+            }
+          }
+        }
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+
+    res.status(200).json({ orders });
+  } catch (error) {
+    console.error("FETCH ORDERS ERROR:", error);
+    res.status(500).json({ error: 'Failed to fetch orders' });
   }
 };

@@ -111,6 +111,7 @@ model Order {
 
   customer User        @relation("CustomerOrders", fields: [customerId], references: [id])
   items    OrderItem[]
+  returns   Return[]
 }
 
 model OrderItem {
@@ -137,4 +138,15 @@ model Review {
 
   user    User    @relation(fields: [userId], references: [id])
   product Product @relation(fields: [productId], references: [id])
+}
+
+model Return {
+  id        String   @id @default(uuid())
+  orderId   String
+  reason    String
+  status    String   @default("REQUESTED")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order     Order    @relation(fields: [orderId], references: [id])
 }
