@@ -48,5 +48,13 @@ services:
     depends_on:
       - api
 
+  reco:
+    build:
+      context: ./apps/reco
+      dockerfile: Dockerfile
+    container_name: marketsphere-reco
+    ports:
+      - "8001:8001"
+
 volumes:
   postgres_data:
