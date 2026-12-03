@@ -13,4 +13,5 @@ RUN npx prisma generate
 
 EXPOSE 4001
 
-# Database sync karke server start karne ke liye production commandCMD ["sh", "-c", "npx prisma db push --schema prisma/schema.prisma && npm run start"]
+# Database sync karke server start karne ke liye production command
+CMD ["sh", "-c", "npx prisma db push --schema prisma/schema.prisma && npm run start"]
