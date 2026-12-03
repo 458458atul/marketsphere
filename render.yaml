@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: marketsphere-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: marketsphere-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PORT
+        value: 4001
+
+  - type: web
+    name: marketsphere-web
+    runtime: docker
+    dockerfilePath: ./apps/web/Dockerfile
+    dockerContext: ./apps/web
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: https://marketsphere-api.onrender.com
+      - key: PORT
+        value: 3000
+
+  - type: web
+    name: marketsphere-reco
+    runtime: docker
+    dockerfilePath: ./apps/reco/Dockerfile
+    dockerContext: ./apps/reco
+
+databases:
+  - name: marketsphere-db
+    plan: free
